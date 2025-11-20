@@ -6,12 +6,11 @@ export default function RouletteThing(props) {
   const [spinning, setSpinning] = useState(false);
   const [msg, setMsg] = useState("");
   const [q, setQ] = useState({});
-  const [win, setWin] = useState(0);
-  const [lose, setLose] = useState(0);
+  const [w, setW] = useState(0);
+  const [l, setL] = useState(0);
   const [c, setC] = useState(0);
-  const [selected, setSelected] = useState(null); // user's chosen number 🎯
+  const [selected, setSelected] = useState(null);
 
-  // one giant effect… again 😈
   useEffect(() => {
     if (spinning === true) {
       setTimeout(() => {
@@ -21,21 +20,18 @@ export default function RouletteThing(props) {
         setCurr(result);
         setSpinning(false);
 
-        // "real" roulette behavior: compare result vs selected
         if (selected != null && result === selected) {
-          setWin(win + 1);
+          setW(w + 1);
           setMsg(`You picked ${selected} and it landed on ${result}. You WIN!`);
         } else if (selected != null) {
-          setLose(lose + 1);
+          setL(l + 1);
           setMsg(
             `You picked ${selected} but it landed on ${result}. You lose.`
           );
         } else {
-          // this shouldn't really happen, but chaos ¯\\_(ツ)_/¯
           setMsg("Oops, no number selected?");
         }
 
-        // keep the old '7' easter egg because chaos
         if (result === 7) {
           fetch("https://api.quotable.io/random")
             .then((res) => res.json())
@@ -49,7 +45,7 @@ export default function RouletteThing(props) {
     if (c > 5) {
       alert("Too many interacts! Slow down!");
     }
-  }, [spinning, curr]); // yes, this deps array is still wrong on purpose
+  }, [spinning, curr]);
 
   function dospin() {
     if (selected == null) {
@@ -64,8 +60,8 @@ export default function RouletteThing(props) {
 
   function resetAll() {
     setNums([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    setWin(0);
-    setLose(0);
+    setW(0);
+    setL(0);
     setC(0);
     setQ({});
     setMsg("reset… maybe good?");
@@ -79,11 +75,9 @@ export default function RouletteThing(props) {
 
       <p>Selected number: {selected != null ? selected : "none"}</p>
 
-      {/* duplicated buttons */}
       <button onClick={() => dospin()}>SPIN</button>
       <button onClick={() => dospin()}>GO AGAIN</button>
 
-      {/* weirdly structured UI */}
       {spinning ? (
         <p style={{ fontSize: 30 }}>Spinning...</p>
       ) : (
@@ -98,7 +92,6 @@ export default function RouletteThing(props) {
 
       <p>{msg}</p>
 
-      {/* very messy nested ternaries */}
       {curr ? (
         curr === 7 ? (
           <div>
@@ -116,18 +109,16 @@ export default function RouletteThing(props) {
       )}
 
       <div>
-        <p>Wins: {win}</p>
-        <p>Losses: {lose}</p>
+        <p>Wins: {w}</p>
+        <p>Losses: {l}</p>
       </div>
 
-      {/* inline side effect for no reason */}
-      {win > 3 && console.log("hot streak!")}
+      {w > 3 && console.log("hot streak!")}
 
       <button onClick={() => resetAll()} style={{ marginTop: 20 }}>
         RESET
       </button>
 
-      {/* number "wheel" — now clickable to choose your bet */}
       <div style={{ marginTop: 20 }}>
         {nums.map((n, i) => (
           <span
